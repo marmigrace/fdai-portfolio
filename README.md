@@ -63,6 +63,22 @@ TypeScript 5 · Node.js 22 · pnpm · Next.js App Router · MDX · Tailwind · M
 
 Review the architecture, ADRs, contracts, threat model and milestones before implementing.
 
+## Under the hood
+
+Five design decisions are already written down as proposed ADRs:
+
+| Decision | What was chosen |
+|---|---|
+| [Front-end stack](docs/adr/0001-language-framework.md) | TypeScript 5 strict mode, Node.js 22, pnpm and Next.js App Router |
+| [Content source of truth](docs/adr/0002-persistence.md) | Version-controlled YAML project manifests and MDX are canonical |
+| [Deployment](docs/adr/0003-deployment.md) | Static export to GitHub Pages or Azure Static Web Apps where supported |
+| [Build and site observability](docs/adr/0004-observability.md) | CI records build/test/a11y/link results and artifact version |
+| [Manifest and page contracts](docs/adr/0005-contracts.md) | JSON Schema validates YAML manifests |
+
+**Quality gates already in `.github/workflows/`:** CI, CodeQL code scanning, container image scanning and a release workflow; most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
+
+**Engineering on show:** static-site architecture, schema-validated content, accessibility testing with Playwright and axe, least-privilege build tokens.
+
 ## Roadmap
 
 | | Milestone |
