@@ -1,0 +1,23 @@
+name: Case study
+description: Propose an evidence-based project case study
+title: "[Case study]: "
+labels: [documentation]
+body:
+  - type: input
+    id: repository
+    attributes: {label: Project repository}
+    validations: {required: true}
+  - type: textarea
+    id: problem
+    attributes: {label: Business problem, requirements and constraints}
+    validations: {required: true}
+  - type: textarea
+    id: evidence
+    attributes: {label: Architecture, evaluation method, measured evidence and limitations}
+  - type: checkboxes
+    id: public
+    attributes:
+      label: Publication checks
+      options:
+        - {label: No private tenant/subscription/identity information, required: true}
+        - {label: No invented status or metrics, required: true}
