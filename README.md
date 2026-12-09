@@ -12,24 +12,33 @@
   <img src="https://img.shields.io/badge/project-FDAI%20Portfolio-5B6773?style=flat-square" alt="Project: FDAI Portfolio">
 </p>
 
-<p align="center">
-  <a href="#why-this-exists">Why</a> ·
-  <a href="#how-it-will-work">How it works</a> ·
-  <a href="#guardrails">Guardrails</a> ·
-  <a href="#roadmap">Roadmap</a> ·
-  <a href="#repository-map">Map</a> ·
-  <a href="#part-of-the-forward-deployed-ai-lab">The lab</a>
-</p>
-
 **Every lab project in one honest catalogue, with the evidence on show.**
+
+**Status:** Active. This is an architecture and contract proposal, and nothing is implemented yet.
+
+> Target organisation `forward-deployed-ai-lab`, current owner `marmigrace`. Everything below is the plan, not a result.
 
 *Where it's heading:* a living showcase where a case study appears only when the evidence behind it exists.
 
-> **Status:** architecture and contract proposal; nothing is implemented yet. Target organisation `forward-deployed-ai-lab`; current owner `marmigrace`. Everything below is the plan, not a result.
+## Contents
+
+- [Why this exists](#why-this-exists)
+- [How it will work](#how-it-will-work)
+- [Guardrails](#guardrails)
+- [Planned stack](#planned-stack)
+- [Roadmap](#roadmap)
+- [Getting started](#getting-started)
+- [Repository map](#repository-map)
+- [Under the hood](#under-the-hood)
+- [Checks](#checks)
+- [Contributing](#contributing)
+- [Security](#security)
+- [Licence](#licence)
+- [Part of the Forward-Deployed AI Lab](#part-of-the-forward-deployed-ai-lab)
 
 ## Why this exists
 
-Portfolio sites rot. Status badges go stale, metrics get rounded up, and the site says "production-ready" about something that was a weekend spike.
+Portfolio sites rot. Status badges go stale, metrics get rounded up and the site says "production-ready" about something that was a weekend spike.
 
 This site is generated from validated YAML manifests and MDX, so nothing is typed twice. Status and results must cite evidence and limitations, and a case study only appears when the evidence exists.
 
@@ -49,21 +58,47 @@ flowchart LR
     class E ok
 ```
 
-**First slice:** Validate one synthetic manifest, generate the project catalogue and one case study, and verify it with Playwright and axe.
+The first slice validates one synthetic manifest and generates the project catalogue and one case study. It then verifies the result with Playwright and axe.
 
 ## Guardrails
 
 - Never duplicate project metadata or invent status or results.
 - No private tenant, subscription or identity data.
-- The build token has minimum read scope; the client needs no GitHub credentials.
-- Accessible semantic components, keyboard and axe tests, and link validation.
+- The build token has minimum read scope, and the client needs no GitHub credentials.
+- Accessible semantic components, keyboard and axe tests and link validation.
 - Case studies mark unfinished work and never invent metrics.
 
 ## Planned stack
 
-TypeScript 5 · Node.js 22 · pnpm · Next.js App Router · MDX · Tailwind · Mermaid · Playwright · axe
+TypeScript 5, Node.js 22, pnpm, Next.js App Router, MDX, Tailwind, Mermaid, Playwright and axe.
 
-Review the architecture, ADRs, contracts, threat model and milestones before implementing.
+## Roadmap
+
+| | Milestone |
+|---|---|
+| **M1** | Review manifest schema, content model, privacy, accessibility baseline, ADRs and hosting |
+| **M2** | Configure Next.js/pnpm/MDX, devcontainer, static build, cached GitHub metadata, CI and link/a11y checks |
+| **M3** | First slice: validate one synthetic manifest, generate project catalogue and one case study, verify with Playwright/axe |
+| **M4** | Add remaining project manifests/case studies only as evidence exists; publish demos and measured reports; verify all links and accessibility |
+
+Full breakdown: [milestones](docs/roadmap/milestones.md).
+
+## Getting started
+
+Nothing is implemented yet, so start by reading. Review the architecture, ADRs, contracts, threat model and milestones before implementing. The repository map below says where each one lives.
+
+## Repository map
+
+| Read | Why |
+|---|---|
+| [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
+| [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
+| Contracts | [`project-manifest.schema.json`](contracts/project-manifest.schema.json) |
+| [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
+| [Case study requirements](docs/case-study/README.md) | What a published case study must show |
+| Runbooks | [site publication](docs/runbooks/site-publication.md) |
+| [Contributing](CONTRIBUTING.md) | How to propose changes |
+| [Security](SECURITY.md) | How to report issues |
 
 ## Under the hood
 
@@ -77,32 +112,25 @@ Five design decisions are already written down as proposed ADRs:
 | [Build and site observability](docs/adr/0004-observability.md) | CI records build/test/a11y/link results and artifact version |
 | [Manifest and page contracts](docs/adr/0005-contracts.md) | JSON Schema validates YAML manifests |
 
-**Quality gates already in `.github/workflows/`:** CI, CodeQL code scanning, container image scanning and a release workflow; most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
+Quality gates are already in `.github/workflows/`: CI, CodeQL code scanning, container image scanning and a release workflow. Most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
 
-**Engineering on show:** static-site architecture, schema-validated content, accessibility testing with Playwright and axe, least-privilege build tokens.
+The engineering on show covers static-site architecture, schema-validated content and least-privilege build tokens, plus accessibility testing with Playwright and axe.
 
-## Roadmap
+## Checks
 
-| | Milestone |
-|---|---|
-| **M1** | Review manifest schema, content model, privacy, accessibility baseline, ADRs and hosting |
-| **M2** | Configure Next.js/pnpm/MDX, devcontainer, static build, cached GitHub metadata, CI and link/a11y checks |
-| **M3** | First slice: validate one synthetic manifest, generate project catalogue and one case study, verify with Playwright/axe |
-| **M4** | Add remaining project manifests/case studies only as evidence exists; publish demos and measured reports; verify all links and accessibility |
+Run `make lint typecheck test` before you push. CI runs the baseline check on every pull request.
 
-Full breakdown: [milestones](docs/roadmap/milestones.md).
+## Contributing
 
-## Repository map
+Changes start as an issue, raised through intake. Then open a draft pull request that closes it with `Closes #n`, after running `make lint typecheck test`. [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) have the rules.
 
-| Read | Why |
-|---|---|
-| [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
-| [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
-| Contracts | [`project-manifest.schema.json`](contracts/project-manifest.schema.json) |
-| [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
-| [Case study requirements](docs/case-study/README.md) | What a published case study must show |
-| Runbooks | [site publication](docs/runbooks/site-publication.md) |
-| [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) | How to propose changes and report issues |
+## Security
+
+[SECURITY.md](SECURITY.md) says how to report a suspected vulnerability.
+
+## Licence
+
+No licence is granted. All rights reserved.
 
 ## Part of the Forward-Deployed AI Lab
 
