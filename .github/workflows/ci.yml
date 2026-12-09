@@ -46,7 +46,7 @@ jobs:
     - run: pnpm test:a11y
       if: ${{ hashFiles('package.json') != '' }}
       name: 'web-quality: pnpm test:a11y'
-    - uses: gitleaks/gitleaks-action@v2
+    - uses: gitleaks/gitleaks-action@v3
       env:
         GITHUB_TOKEN: ${{ github.token }}
       name: 'secret-scan: gitleaks/gitleaks-action@v2'
