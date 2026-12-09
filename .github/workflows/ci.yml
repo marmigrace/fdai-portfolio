@@ -8,19 +8,26 @@ jobs:
       - uses: actions/checkout@v4
       - run: test -s README.md && test -s docs/architecture/solution-overview.md && test -s contracts/project-manifest.schema.json && test -s docs/roadmap/milestones.md
   web-quality:
-    if: ${{ hashFiles('package.json') != '' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
-        with: {node-version: 22, cache: pnpm}
+        if: ${{ hashFiles('package.json') != '' }}
+        with: {node-version: 22}
       - run: corepack enable
+        if: ${{ hashFiles('package.json') != '' }}
       - run: pnpm install --frozen-lockfile
+        if: ${{ hashFiles('package.json') != '' }}
       - run: pnpm lint
+        if: ${{ hashFiles('package.json') != '' }}
       - run: pnpm typecheck
+        if: ${{ hashFiles('package.json') != '' }}
       - run: pnpm test --run
+        if: ${{ hashFiles('package.json') != '' }}
       - run: pnpm test:e2e
+        if: ${{ hashFiles('package.json') != '' }}
       - run: pnpm test:a11y
+        if: ${{ hashFiles('package.json') != '' }}
   dependency-review:
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
