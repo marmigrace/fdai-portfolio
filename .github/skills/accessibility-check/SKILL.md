@@ -1,0 +1,2 @@
+# Accessibility check
+Use semantic HTML, keyboard checks, visible focus, labels, contrast and axe. Test important user journeys in Playwright. Fix issues rather than suppressing rules without documented reason.

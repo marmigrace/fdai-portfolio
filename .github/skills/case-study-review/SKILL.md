@@ -1,0 +1,2 @@
+# Case study review
+Check required problem, constraints, architecture, decisions, security/operations, evaluation, measured results, limitations, and reproduction steps. Reject unsupported claims and clearly label assumptions.

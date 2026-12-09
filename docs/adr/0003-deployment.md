@@ -1,0 +1,2 @@
+# ADR 0003: Deployment
+Status: Proposed. Static export to GitHub Pages or Azure Static Web Apps where supported. GitHub metadata fetched at build time; dated cached snapshot fallback. No runtime credential required.

@@ -1,0 +1,2 @@
+# Threat model status
+Review required. Assess public exposure of private tenant/subscription/identity details, GitHub token scope, cached metadata freshness, unsafe MDX, external links, build artifact leakage and accessibility. No confidential data.

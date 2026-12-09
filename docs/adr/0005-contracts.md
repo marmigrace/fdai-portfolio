@@ -1,0 +1,2 @@
+# ADR 0005: Manifest and page contracts
+Status: Proposed. JSON Schema validates YAML manifests; OpenAPI is unnecessary for a static-only MVP. Zod/types validate browser/build boundaries where applicable.
