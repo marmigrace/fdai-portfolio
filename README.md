@@ -44,19 +44,10 @@ This site is generated from validated YAML manifests and MDX, so nothing is type
 
 ## How it will work
 
-```mermaid
-flowchart LR
-    A["YAML manifests<br/>and MDX"]
-    B["Schema<br/>validation"]
-    C["GitHub metadata<br/>at build, cached"]
-    D["Static Next.js<br/>pages"]
-    E(["Playwright, axe<br/>and link checks"])
-    A --> B --> C --> D --> E
-    classDef step fill:#E3EEF5,stroke:#2B6A8F,color:#14202B
-    classDef ok fill:#E2F2EA,stroke:#2E7D5B,color:#14202B
-    class A,B,C,D step
-    class E ok
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
+  <img alt="How it will work: YAML manifests and MDX; Schema validation; GitHub metadata at build, cached; Static Next.js pages; Playwright, axe and link checks" src="./docs/diagrams/readme-flow-light.excalidraw.svg">
+</picture>
 
 The first slice validates one synthetic manifest and generates the project catalogue and one case study. It then verifies the result with Playwright and axe.
 
