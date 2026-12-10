@@ -46,7 +46,7 @@ This site is generated from validated YAML manifests and MDX, so nothing is type
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/diagrams/readme-flow-dark.excalidraw.svg">
-  <img alt="How it will work: YAML manifests and MDX. Schema validation. GitHub metadata at build, cached. Static Next.js pages. Playwright, axe and link checks" src="./docs/diagrams/readme-flow-light.excalidraw.svg">
+  <img alt="Flow from left to right: YAML manifests and MDX, then schema validation, then GitHub metadata fetched at build and cached, then static Next.js pages, then Playwright, axe and link checks." src="./docs/diagrams/readme-flow-light.excalidraw.svg">
 </picture>
 
 The first slice validates one synthetic manifest and generates the project catalogue and one case study. It then verifies the result with Playwright and axe.
