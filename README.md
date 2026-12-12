@@ -18,7 +18,7 @@
 
 > Target organisation `forward-deployed-ai-lab`, current owner `marmigrace`. Everything below is the plan, not a result.
 
-*Where it's heading:* a living showcase where a case study appears only when the evidence behind it exists.
+*Where it's heading:* a living showcase where a case study appears only when the evidence behind it exists. No evidence, no case study, however nicely I ask.
 
 ## Contents
 
@@ -76,7 +76,7 @@ Full breakdown: [milestones](docs/roadmap/milestones.md).
 
 ## Getting started
 
-Nothing is implemented yet, so start by reading. Review the architecture, ADRs, contracts, threat model and milestones before implementing. The repository map below says where each one lives.
+There's nothing to run yet, so start by reading. The repository map below says where the architecture, ADRs, contracts, threat model and milestones live. Review them before implementing.
 
 ## Repository map
 
@@ -104,8 +104,6 @@ Five design decisions are already written down as proposed ADRs:
 | [Manifest and page contracts](docs/adr/0005-contracts.md) | JSON Schema validates YAML manifests |
 
 Quality gates are already in `.github/workflows/`: CI, CodeQL code scanning, container image scanning and a release workflow. Most jobs only do real work once code exists. A dev container, Docker Compose file and `.env.example` are ready for local development.
-
-The engineering on show covers static-site architecture, schema-validated content and least-privilege build tokens, plus accessibility testing with Playwright and axe.
 
 ## Checks
 
@@ -140,5 +138,7 @@ Nine small, honest projects that show how AI gets deployed inside an enterprise:
 | ⭐ | **FDAI Portfolio** | The catalogue and case studies for all nine |
 
 ---
+
+<p align="center"><img src="assets/readme/obie-and-yuki.png" width="120" alt="Cartoon sticker of two long-haired dachshunds peeking over a laptop that shows a green tick: Yuki, cream with red speckles, on the left and Obie, black and tan, on the right. AI-generated with Gemini."><br><sub>Code review by Yuki (left) and Obie (right). Their approval process is mostly snacks. Illustration AI-generated with Gemini.</sub></p>
 
 <p align="center"><a href="https://github.com/marmigrace"><img src="assets/readme/avatar.png" height="120" alt="Marmi's avatar, a marker caricature"></a><br><sub>Built by <a href="https://github.com/marmigrace">Marmi</a>: AI does the heavy lifting, plain code says pass or fail, and a person signs off.</sub></p>
