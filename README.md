@@ -7,16 +7,16 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/lab-Forward--Deployed%20AI-2B6A8F?style=flat-square" alt="Forward-Deployed AI Lab">
-  <img src="https://img.shields.io/badge/status-proposal%2C%20no%20code%20yet-B26B00?style=flat-square" alt="Status: proposal, no code yet">
+  <img src="https://img.shields.io/badge/status-first%20slice%2C%20synthetic-B26B00?style=flat-square" alt="Status: first slice, synthetic data">
   <img src="https://img.shields.io/badge/data-synthetic%20only-A0473A?style=flat-square" alt="Data: synthetic only">
   <img src="https://img.shields.io/badge/project-FDAI%20Portfolio-5B6773?style=flat-square" alt="Project: FDAI Portfolio">
 </p>
 
 **Every lab project in one honest catalogue, with the evidence on show.**
 
-**Status:** Active. This is an architecture and contract proposal, and nothing is implemented yet.
+**Status:** Active. The first slice is built: a validated manifest catalogue and one clearly labelled synthetic case study. Nothing is published or hosted, and no real project evidence is shown yet.
 
-> Target organisation `forward-deployed-ai-lab`, current owner `marmigrace`. Everything below is the plan, not a result.
+> Target organisation `forward-deployed-ai-lab`, current owner `marmigrace`. The roadmap below is the plan, not a result.
 
 *Where it's heading:* a living showcase where a case study appears only when the evidence behind it exists. No evidence, no case study, however nicely I ask.
 
@@ -61,7 +61,7 @@ The first slice validates one synthetic manifest and generates the project catal
 
 ## Planned stack
 
-TypeScript 5, Node.js 22, pnpm, Next.js App Router, MDX, Tailwind, Mermaid, Playwright and axe.
+TypeScript 5, Node.js 22, pnpm, Next.js App Router (static export), MDX, Vitest, Playwright and axe. Tailwind and Mermaid from the original plan are not used yet.
 
 ## Roadmap
 
@@ -76,7 +76,16 @@ Full breakdown: [milestones](docs/roadmap/milestones.md).
 
 ## Getting started
 
-There's nothing to run yet, so start by reading. The repository map below says where the architecture, ADRs, contracts, threat model and milestones live. Review them before implementing.
+Needs Node.js 22 or later. pnpm is pinned in `package.json`.
+
+```sh
+corepack enable
+pnpm install
+pnpm dev      # local dev server
+pnpm build    # static export to out/, no credentials needed
+```
+
+Manifests live in `content/projects/`, case studies in `content/case-studies/`. A manifest must satisfy the [contract](contracts/project-manifest.schema.json), carry only public data and use public https links. Missing, failed or stale (over 180 days) evidence shows as **Incomplete**, whatever status the manifest claims.
 
 ## Repository map
 
@@ -107,11 +116,11 @@ Quality gates are already in `.github/workflows/`: CI, CodeQL code scanning, con
 
 ## Checks
 
-Run `make lint typecheck test` before you push. CI runs the baseline check on every pull request.
+Run `python3 scripts/check.py` before you push. It runs the same steps as CI: `pnpm install --frozen-lockfile`, `pnpm lint`, `pnpm typecheck`, `pnpm test --run` (Vitest), `pnpm test:e2e` (Playwright) and `pnpm test:a11y` (axe), plus the proposal-file and Markdown link checks. The Playwright steps use Google Chrome. Individual steps are also `make lint`, `make typecheck`, `make test`.
 
 ## Contributing
 
-Changes start as an issue, raised through intake. Then open a draft pull request that closes it with `Closes #n`, after running `make lint typecheck test`. [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) have the rules.
+Changes start as an issue, raised through intake. Then open a draft pull request that closes it with `Closes #n`, after running `python3 scripts/check.py`. [CONTRIBUTING.md](CONTRIBUTING.md) and [AGENTS.md](AGENTS.md) have the rules.
 
 ## Security
 

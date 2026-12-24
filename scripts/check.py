@@ -2,7 +2,7 @@
 
     python3 scripts/check.py
 
-Needs only Python 3.9+ and Git. The baseline check from the engineering
+Needs Python 3.9+, Git, Node.js 22+ and pnpm (via `corepack enable`). The baseline check from the engineering
 standards runs in CI on every pull request; this script runs the checks that
 work offline, plus the project's own commands listed in PROJECT once their
 inputs exist. A step whose inputs are missing prints SKIPPED and the reason,
@@ -21,9 +21,12 @@ ROOT = Path(__file__).resolve().parents[1]
 # (name, command, file that must exist first, or None). Filled in per repository.
 PROJECT = [
     ("Proposal files present (as CI)", ["sh", "-c", 'test -s README.md && test -s docs/architecture/solution-overview.md && test -s contracts/project-manifest.schema.json && test -s docs/roadmap/milestones.md'], None),
-    ("Python lint", ["uv", "run", "ruff", "check", "."], "pyproject.toml"),
-    ("Python types", ["uv", "run", "mypy", "src"], "pyproject.toml"),
-    ("Python tests", ["uv", "run", "pytest"], "pyproject.toml"),
+    ("Install", ["pnpm", "install", "--frozen-lockfile"], "package.json"),
+    ("Lint", ["pnpm", "lint"], "package.json"),
+    ("Typecheck", ["pnpm", "typecheck"], "package.json"),
+    ("Unit and schema tests", ["pnpm", "test", "--run"], "package.json"),
+    ("Playwright (builds the static site)", ["pnpm", "test:e2e"], "package.json"),
+    ("axe accessibility", ["pnpm", "test:a11y"], "package.json"),
 ]
 
 MD_LINK = re.compile(r"\]\(\s*<?([^)\s>]+)>?(?:\s+\"[^\"]*\")?\s*\)")

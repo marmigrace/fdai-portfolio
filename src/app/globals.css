@@ -1,0 +1,24 @@
+:root { color-scheme: light; --fg: #1a1f24; --muted: #4a5560; --bg: #ffffff; --card: #f3f5f7; --link: #0b4f8a; --line: #8795a1; --warn-bg: #fff4d6; --warn-fg: #5c3d00; --ok-bg: #e0f3e4; --ok-fg: #14532d; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 1rem/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
+a { color: var(--link); text-underline-offset: 0.15em; }
+a:focus-visible, summary:focus-visible { outline: 3px solid #b45309; outline-offset: 2px; }
+.skip { position: absolute; left: 0.5rem; top: -4rem; background: var(--bg); padding: 0.5rem 1rem; z-index: 10; }
+.skip:focus { top: 0.5rem; }
+header, main, footer { max-width: 60rem; margin: 0 auto; padding: 1rem; }
+header { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; align-items: baseline; border-bottom: 1px solid var(--line); }
+footer { border-top: 1px solid var(--line); color: var(--muted); }
+h1 { line-height: 1.2; }
+.grid { list-style: none; padding: 0; display: grid; gap: 1rem; grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr)); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 0.5rem; padding: 1rem; height: 100%; }
+.card h2 { margin-top: 0; font-size: 1.25rem; }
+.badge { display: inline-block; padding: 0.1rem 0.6rem; border-radius: 1rem; font-weight: 600; font-size: 0.875rem; background: var(--warn-bg); color: var(--warn-fg); border: 1px solid var(--warn-fg); }
+.badge.complete { background: var(--ok-bg); color: var(--ok-fg); border-color: var(--ok-fg); }
+.note { background: var(--warn-bg); color: var(--warn-fg); border-left: 0.4rem solid var(--warn-fg); padding: 0.75rem 1rem; }
+pre { background: #1a1f24; color: #f3f5f7; padding: 1rem; overflow-x: auto; border-radius: 0.5rem; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
+dt { font-weight: 600; }
+dd { margin: 0; overflow-wrap: anywhere; }
+@media (max-width: 30rem) { dl { grid-template-columns: 1fr; } }
+main { overflow-wrap: anywhere; }
+pre { max-width: 100%; }

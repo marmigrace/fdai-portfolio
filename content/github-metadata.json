@@ -1,0 +1,7 @@
+{
+  "fetchedOn": "2026-12-20",
+  "note": "Cached fixture with synthetic values. No GitHub call is made and no token is used.",
+  "repos": {
+    "fdai-synthetic-demo": { "defaultBranch": "main", "pushedAt": "2026-12-19" }
+  }
+}

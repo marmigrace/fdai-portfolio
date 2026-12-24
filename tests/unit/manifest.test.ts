@@ -1,0 +1,73 @@
+import { describe, expect, it } from "vitest";
+import { parseManifest } from "../../src/lib/manifest";
+
+const good = () => ({
+  name: "fdai-synthetic-demo",
+  status: "in-progress",
+  synthetic: true,
+  summary: "A synthetic example.",
+  capabilities: ["catalogue"],
+  repositoryUrl: "https://example.com/synthetic/fdai-synthetic-demo",
+  demoUrl: null,
+  architecture: { contextDiagram: "docs/none.md" },
+  evidence: {
+    testStatus: "passed",
+    revision: "synthetic-0001",
+    checkedOn: "2026-12-20",
+    commands: ["pnpm test --run"],
+    evidenceUrls: ["https://example.com/evidence/1"],
+    limitations: ["Synthetic data only."],
+  },
+});
+
+describe("parseManifest", () => {
+  it("accepts a valid manifest", () => {
+    expect(parseManifest(good(), "x.yaml").name).toBe("fdai-synthetic-demo");
+  });
+  it("rejects null, empty and wrong-typed input", () => {
+    for (const bad of [null, undefined, "", [], 7]) {
+      expect(() => parseManifest(bad, "x.yaml")).toThrow(/x\.yaml/);
+    }
+  });
+  it("rejects a name that breaks the contract pattern", () => {
+    expect(() => parseManifest({ ...good(), name: "Bad Name" }, "x.yaml")).toThrow(/name/);
+  });
+  it("rejects an unknown status", () => {
+    expect(() => parseManifest({ ...good(), status: "shipped" }, "x.yaml")).toThrow(/status/);
+  });
+  it("rejects a missing contract field", () => {
+    const m: Record<string, unknown> = good();
+    delete m.evidence;
+    expect(() => parseManifest(m, "x.yaml")).toThrow(/evidence/);
+  });
+  it("rejects a non-https evidence URL", () => {
+    const m = good();
+    m.evidence.evidenceUrls = ["http://example.com/x"];
+    expect(() => parseManifest(m, "x.yaml")).toThrow(/https/);
+  });
+  it("rejects a manifest not marked synthetic in this slice", () => {
+    expect(() => parseManifest({ ...good(), synthetic: false }, "x.yaml")).toThrow(/synthetic/);
+  });
+  it("rejects private-looking field names", () => {
+    const m = { ...good(), tenantId: "x" };
+    expect(() => parseManifest(m, "x.yaml")).toThrow(/private/);
+    const n = good();
+    Object.assign(n.evidence, { apiToken: "x" });
+    expect(() => parseManifest(n, "x.yaml")).toThrow(/private/);
+  });
+  it("rejects private-looking values: email, GUID, token", () => {
+    const email = ["someone", "example.org"].join("@");
+    const guid = ["12345678", "1234", "1234", "1234", "123456789abc"].join("-");
+    const token = "ghp_" + "a".repeat(36);
+    for (const v of [email, guid, token]) {
+      const m = good();
+      m.summary = `see ${v}`;
+      expect(() => parseManifest(m, "x.yaml")).toThrow(/private/);
+    }
+  });
+  it("allows unicode and emoji in text", () => {
+    const m = good();
+    m.summary = "Café ✓ 日本語 ' OR 1=1 --";
+    expect(parseManifest(m, "x.yaml").summary).toContain("Café");
+  });
+});
