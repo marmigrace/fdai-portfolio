@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateExternalUrl } from "../../src/lib/links";
+import { classifyHref, validateExternalUrl } from "../../src/lib/links";
 
 describe("validateExternalUrl", () => {
   it("accepts a plain https URL", () => {
@@ -17,5 +17,25 @@ describe("validateExternalUrl", () => {
     ["javascript:alert(1)", "https"],
   ])("rejects %s", (url, why) => {
     expect(validateExternalUrl(url)).toContain(why);
+  });
+});
+
+describe("classifyHref", () => {
+  it.each([
+    ["https://example.com/x", "external"],
+    ["http://example.com/x", "external"],
+    ["/projects/fdai-synthetic-demo/", "internal"],
+    ["#main", "internal"],
+    ["javascript:alert(1)", "unsafe"],
+    ["JaVaScRiPt:alert(1)", "unsafe"],
+    [" \tjava\nscript:alert(1)", "unsafe"],
+    ["data:text/html,hi", "unsafe"],
+    ["vbscript:x", "unsafe"],
+    ["mailto:a@b.co", "unsafe"],
+    ["//evil.example/x", "unsafe"],
+    ["relative/path", "unsafe"],
+    ["", "unsafe"],
+  ])("%j is %s", (href, kind) => {
+    expect(classifyHref(href)).toBe(kind);
   });
 });

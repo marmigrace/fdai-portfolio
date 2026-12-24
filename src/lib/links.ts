@@ -15,3 +15,19 @@ export function validateExternalUrl(value: string): string | null {
   }
   return null;
 }
+
+export type HrefKind = "external" | "internal" | "unsafe";
+
+/**
+ * Classify a link target. Only http(s) URLs and root-relative or fragment links are usable;
+ * every other scheme (javascript:, data:, vbscript:, mailto:...), protocol-relative and bare relative targets are unsafe.
+ * Browsers ignore control characters and spaces inside a scheme, so those are removed before looking.
+ */
+export function classifyHref(href: string): HrefKind {
+  const h = [...href].filter((c) => c.charCodeAt(0) > 0x20).join("");
+  if (!h) return "unsafe";
+  if (/^https?:/i.test(h)) return "external";
+  if (h.startsWith("//") || /^[a-z][a-z0-9+.-]*:/i.test(h)) return "unsafe";
+  if (h.startsWith("/") || h.startsWith("#")) return "internal";
+  return "unsafe";
+}

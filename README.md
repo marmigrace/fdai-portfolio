@@ -85,7 +85,11 @@ pnpm dev      # local dev server
 pnpm build    # static export to out/, no credentials needed
 ```
 
-Manifests live in `content/projects/`, case studies in `content/case-studies/`. A manifest must satisfy the [contract](contracts/project-manifest.schema.json), carry only public data and use public https links. Missing, failed or stale (over 180 days) evidence shows as **Incomplete**, whatever status the manifest claims.
+Manifests live in `content/projects/`, case studies in `content/case-studies/`. A manifest must satisfy the [contract](contracts/project-manifest.schema.json), carry only public data and use public https links. Missing, failed or stale (over 180 days) evidence shows as **Incomplete**, whatever status the manifest claims. Evidence dates in `content/` are fixtures: refresh `checkedOn` (and `fetchedOn` in `content/github-metadata.json`) before they age out, which the demo does around 17 June 2027. Unit tests use a fixed date, so they do not drift.
+
+Limits: manifest strings are capped at 2000 characters, and `caseStudy` must match `^fdai-[a-z0-9-]+$` and name an existing MDX file. Links in MDX must be public https, a `#fragment` or a known internal path; other schemes are rejected and render as plain text.
+
+Hosting assumption: the site is served from the root of a host. Links are root-absolute and no `basePath` is set, so a subpath host (for example a project page on GitHub Pages) needs a decision first.
 
 ## Repository map
 

@@ -35,7 +35,7 @@ FENCE = re.compile(r"^(```|~~~)")
 
 
 def tracked_markdown():
-    out = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "-z", "*.md"])
+    out = subprocess.check_output(["git", "-C", str(ROOT), "ls-files", "-z", "*.md", "*.mdx"])
     return [ROOT / p.decode("utf-8") for p in out.split(b"\0") if p]
 
 

@@ -30,18 +30,42 @@ const ajv = new Ajv2020({ allErrors: true, strict: false });
 addFormats(ajv);
 const validateContract = ajv.compile(contract);
 
+/** Longest string allowed anywhere in a manifest (keys and values). Checked before any other pattern runs. */
+export const MAX_STRING_LENGTH = 2000;
+const CASE_STUDY = /^fdai-[a-z0-9-]+$/;
+
 const PRIVATE_KEY = /tenant|subscription|secret|token|password|credential|email|employer|client/i;
 const PRIVATE_VALUE = [
-  /[^\s@]+@[^\s@]+\.[a-z]{2,}/i,
   /\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b/i,
   /\b(?:ghp|gho|ghs|github_pat)_[A-Za-z0-9_]{20,}/,
   /\bAKIA[0-9A-Z]{16}\b/,
   /\bBearer\s+[A-Za-z0-9._-]{16,}/,
 ];
 
+/** Linear scan, no backtracking: a whitespace-free token with text before "@" and ".xx" after it. */
+function looksLikeEmail(text: string): boolean {
+  return text.split(/\s+/).some((token) => {
+    const at = token.indexOf("@");
+    return at > 0 && /\.[a-z]{2,}/i.test(token.slice(at + 1));
+  });
+}
+
+function tooLong(node: unknown, path: string, out: string[]): void {
+  if (typeof node === "string") {
+    if (node.length > MAX_STRING_LENGTH) out.push(`${path}: string too long (max ${MAX_STRING_LENGTH})`);
+  } else if (Array.isArray(node)) {
+    node.forEach((v, i) => tooLong(v, `${path}[${i}]`, out));
+  } else if (node && typeof node === "object") {
+    for (const [k, v] of Object.entries(node)) {
+      if (k.length > MAX_STRING_LENGTH) out.push(`${path}: key too long (max ${MAX_STRING_LENGTH})`);
+      tooLong(v, `${path}.${k.slice(0, 40)}`, out);
+    }
+  }
+}
+
 function findPrivate(node: unknown, path: string, out: string[]): void {
   if (typeof node === "string") {
-    if (PRIVATE_VALUE.some((re) => re.test(node))) out.push(`${path}: value looks private`);
+    if (looksLikeEmail(node) || PRIVATE_VALUE.some((re) => re.test(node))) out.push(`${path}: value looks private`);
   } else if (Array.isArray(node)) {
     node.forEach((v, i) => findPrivate(v, `${path}[${i}]`, out));
   } else if (node && typeof node === "object") {
@@ -62,6 +86,8 @@ export function parseManifest(input: unknown, source: string): Manifest {
   if (!input || typeof input !== "object" || Array.isArray(input)) {
     throw new Error(`${source}: manifest must be an object`);
   }
+  tooLong(input, "manifest", errors);
+  if (errors.length) throw new Error(`${source}: ${errors.join("; ")}`);
   if (!validateContract(input)) {
     for (const e of validateContract.errors ?? []) errors.push(`${e.instancePath || "/"} ${e.message}`);
   }
@@ -69,6 +95,9 @@ export function parseManifest(input: unknown, source: string): Manifest {
   const ev = (m.evidence ?? {}) as Record<string, unknown>;
   if (m.synthetic !== true) errors.push("synthetic must be true: only synthetic manifests are allowed in this slice");
   if (typeof m.summary !== "string" || !m.summary) errors.push("summary is required");
+  if (m.caseStudy !== undefined && !(typeof m.caseStudy === "string" && CASE_STUDY.test(m.caseStudy))) {
+    errors.push("caseStudy must match ^fdai-[a-z0-9-]+$");
+  }
   for (const key of ["commands", "evidenceUrls", "limitations"]) {
     if (ev[key] !== undefined && !isStringArray(ev[key])) errors.push(`evidence.${key} must be a list of strings`);
   }

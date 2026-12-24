@@ -43,6 +43,18 @@ describe("assessEvidence", () => {
     expect(r.state).toBe("incomplete");
     expect(r.reasons.length).toBeGreaterThan(0);
   });
+  it.each([
+    ["revision", (m: Manifest) => (m.evidence.revision = "   ")],
+    ["commands", (m: Manifest) => (m.evidence.commands = [""])],
+    ["commands entry", (m: Manifest) => (m.evidence.commands = ["ok", " "])],
+    ["evidenceUrls", (m: Manifest) => (m.evidence.evidenceUrls = ["\t"])],
+    ["limitations", (m: Manifest) => (m.evidence.limitations = [" "])],
+    ["testStatus", (m: Manifest) => (m.evidence.testStatus = "  ")],
+  ])("treats blank %s as missing", (_f, mutate) => {
+    const m = base();
+    mutate(m);
+    expect(assessEvidence(m, now).state).toBe("incomplete");
+  });
   it("is incomplete when tests did not pass", () => {
     const m = base();
     m.evidence.testStatus = "failed";

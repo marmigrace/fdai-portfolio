@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { parseManifest } from "../../src/lib/manifest";
+import { MAX_STRING_LENGTH, parseManifest } from "../../src/lib/manifest";
 
 const good = () => ({
   name: "fdai-synthetic-demo",
@@ -69,5 +69,37 @@ describe("parseManifest", () => {
     const m = good();
     m.summary = "Café ✓ 日本語 ' OR 1=1 --";
     expect(parseManifest(m, "x.yaml").summary).toContain("Café");
+  });
+  it("caps every string at MAX_STRING_LENGTH", () => {
+    const m = good();
+    m.summary = "a".repeat(MAX_STRING_LENGTH + 1);
+    expect(() => parseManifest(m, "x.yaml")).toThrow(/too long/);
+    m.summary = "a".repeat(MAX_STRING_LENGTH);
+    expect(parseManifest(m, "x.yaml").summary).toHaveLength(MAX_STRING_LENGTH);
+  });
+  it("rejects a 5M-character string quickly (no regex backtracking)", () => {
+    for (const filler of ["a", "@", "a@", " a", "a@a"]) {
+      const m = good();
+      m.summary = filler.repeat(Math.ceil(5_000_000 / filler.length));
+      const t = Date.now();
+      expect(() => parseManifest(m, "x.yaml")).toThrow(/too long/);
+      expect(Date.now() - t).toBeLessThan(1000);
+    }
+  });
+  it("finds an email at the length limit in linear time", () => {
+    const m = good();
+    m.summary = "a@".repeat(MAX_STRING_LENGTH / 2);
+    const t = Date.now();
+    parseManifest(m, "x.yaml");
+    expect(Date.now() - t).toBeLessThan(1000);
+  });
+  it.each(["../../../etc/passwd", "a/b?x#y", "FDAI-x", "fdai-", "fdai-a b", ""])(
+    "rejects caseStudy %j",
+    (cs) => {
+      expect(() => parseManifest({ ...good(), caseStudy: cs }, "x.yaml")).toThrow(/caseStudy/);
+    },
+  );
+  it("accepts a well-formed caseStudy", () => {
+    expect(parseManifest({ ...good(), caseStudy: "fdai-synthetic-demo" }, "x.yaml").caseStudy).toBe("fdai-synthetic-demo");
   });
 });

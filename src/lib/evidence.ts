@@ -13,14 +13,16 @@ const DAY = 86_400_000;
 export function assessEvidence(m: Manifest, now: Date): Assessment {
   if (m.status === "planned") return { state: "planned", reasons: ["No evidence yet: project is planned."] };
   const e = m.evidence;
+  const filled = (v?: string): v is string => typeof v === "string" && v.trim() !== "";
+  const filledList = (v?: string[]) => !!v?.length && v.every(filled);
   const reasons: string[] = [];
-  if (!e.revision) reasons.push("Missing revision.");
-  if (!e.commands?.length) reasons.push("Missing reproducible commands.");
-  if (!e.evidenceUrls?.length) reasons.push("Missing evidence URLs.");
-  if (!e.limitations?.length) reasons.push("Missing limitations.");
-  if (!e.testStatus) reasons.push("Missing test status.");
+  if (!filled(e.revision)) reasons.push("Missing revision.");
+  if (!filledList(e.commands)) reasons.push("Missing reproducible commands.");
+  if (!filledList(e.evidenceUrls)) reasons.push("Missing evidence URLs.");
+  if (!filledList(e.limitations)) reasons.push("Missing limitations.");
+  if (!filled(e.testStatus)) reasons.push("Missing test status.");
   else if (e.testStatus !== "passed") reasons.push(`Test status is "${e.testStatus}", not "passed".`);
-  if (!e.checkedOn) reasons.push("Missing evidence date.");
+  if (!filled(e.checkedOn)) reasons.push("Missing evidence date.");
   else if (!/^\d{4}-\d{2}-\d{2}$/.test(e.checkedOn) || Number.isNaN(Date.parse(e.checkedOn))) {
     reasons.push("Evidence date is not a valid YYYY-MM-DD date.");
   } else {

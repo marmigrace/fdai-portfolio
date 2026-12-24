@@ -36,4 +36,17 @@ describe("repository content", () => {
   it("fails on an empty directory rather than rendering an empty catalogue", () => {
     expect(() => loadCatalogue(now, mkdtempSync(join(tmpdir(), "fdai-")))).toThrow(/no manifests/i);
   });
+  const manifest = (name: string, extra = "") =>
+    `name: ${name}\nstatus: planned\nsynthetic: true\nsummary: s\ncapabilities: []\nrepositoryUrl: https://example.com/r\narchitecture:\n  contextDiagram: d\nevidence: {}\n${extra}`;
+  it("rejects duplicate manifest names with a clear error", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fdai-"));
+    writeFileSync(join(dir, "a.yaml"), manifest("fdai-dup"));
+    writeFileSync(join(dir, "b.yaml"), manifest("fdai-dup"));
+    expect(() => loadCatalogue(now, dir)).toThrow(/duplicate.*fdai-dup/i);
+  });
+  it("rejects a caseStudy with no matching MDX file", () => {
+    const dir = mkdtempSync(join(tmpdir(), "fdai-"));
+    writeFileSync(join(dir, "a.yaml"), manifest("fdai-a", "caseStudy: fdai-missing\n"));
+    expect(() => loadCatalogue(now, dir)).toThrow(/fdai-missing.*case-studies/);
+  });
 });

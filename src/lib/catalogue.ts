@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { parse } from "yaml";
 import { assessEvidence, type Assessment } from "./evidence";
@@ -12,11 +12,21 @@ export interface CatalogueItem {
 }
 
 /** Load and validate every manifest. Any invalid manifest throws, so the build fails. */
-export function loadCatalogue(now: Date = new Date(), dir = join(CONTENT, "projects")): CatalogueItem[] {
+export function loadCatalogue(
+  now: Date = new Date(),
+  dir = join(CONTENT, "projects"),
+  caseStudyDir = join(CONTENT, "case-studies"),
+): CatalogueItem[] {
   const files = readdirSync(dir).filter((f) => f.endsWith(".yaml")).sort();
   if (!files.length) throw new Error(`No manifests found in ${dir}`);
+  const seen = new Set<string>();
   return files.map((f) => {
     const manifest = parseManifest(parse(readFileSync(join(dir, f), "utf8")), f);
+    if (seen.has(manifest.name)) throw new Error(`${f}: duplicate manifest name ${manifest.name}`);
+    seen.add(manifest.name);
+    if (manifest.caseStudy && !existsSync(join(caseStudyDir, `${manifest.caseStudy}.mdx`))) {
+      throw new Error(`${f}: caseStudy ${manifest.caseStudy} has no matching file in content/case-studies/`);
+    }
     return { manifest, assessment: assessEvidence(manifest, now) };
   });
 }
