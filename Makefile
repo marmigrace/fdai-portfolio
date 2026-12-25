@@ -7,7 +7,7 @@ lint:
 typecheck:
 	pnpm typecheck
 test:
-	pnpm test
+	pnpm test --run
 test-integration:
 	pnpm test:e2e
 eval:

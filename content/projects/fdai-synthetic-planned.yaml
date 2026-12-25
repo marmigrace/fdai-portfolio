@@ -1,0 +1,11 @@
+name: fdai-synthetic-planned
+status: planned
+synthetic: true
+summary: Synthetic planned entry. It has no evidence and so shows as planned, never as complete.
+capabilities:
+  - Placeholder
+repositoryUrl: https://example.com/synthetic/fdai-synthetic-planned
+demoUrl: null
+architecture:
+  contextDiagram: docs/architecture/solution-overview.md
+evidence: {}

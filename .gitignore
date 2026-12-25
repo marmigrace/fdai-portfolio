@@ -9,3 +9,11 @@ CLAUDE.local.md
 # Build output and IDE folders (baseline BL-17)
 __pycache__/
 *.pyc
+
+# Node, Next.js and test output
+node_modules/
+.next/
+out/
+test-results/
+playwright-report/
+*.tsbuildinfo

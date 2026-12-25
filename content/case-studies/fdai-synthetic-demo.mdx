@@ -1,0 +1,33 @@
+## Business problem
+
+Portfolio sites drift: badges go stale and claims outrun evidence. This synthetic example shows how the catalogue refuses to call a project complete without evidence.
+
+## Requirements and constraints
+
+- Status comes from the validated manifest, never from this prose.
+- Missing or stale evidence shows as incomplete.
+- Synthetic data only; no private identities or tenants.
+
+## Architecture
+
+YAML manifest and this MDX file are read at build time, validated against the [project manifest contract](https://example.com/synthetic/contract) and exported as static HTML. See the repository solution overview for the full flow.
+
+## Key decisions and alternatives
+
+Static export with no runtime credentials was chosen over server rendering. A hosted CMS was rejected because manifests in version control are the source of truth.
+
+## Security and operations
+
+No token is used. GitHub metadata comes from a dated cached fixture. Evidence links must be public https URLs.
+
+## Implementation summary
+
+Schema validation, privacy checks and evidence assessment are plain TypeScript with unit tests. Pages are Next.js static routes.
+
+## Evaluation method and measured results
+
+Vitest covers validation and evidence rules. Playwright and axe check the built pages. **No performance or outcome metrics exist for this synthetic project, and none are claimed.**
+
+## Not implemented
+
+Remaining lab projects, demos and measured reports are not part of this slice.

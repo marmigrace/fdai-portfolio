@@ -20,9 +20,11 @@ Read [Start here](https://marmigrace.github.io/engineering-standards/start-here/
 
 ## Commands
 
-- Setup: `uv sync --all-extras` once `pyproject.toml` exists (proposal stage: none yet)
-- Check: `python3 scripts/check.py` (everything that runs offline; CI adds the baseline check)
-- Test: `uv run pytest tests/unit tests/contract` (`make test`)
+- Setup: `corepack enable && pnpm install` (Node.js 22+, pnpm pinned in `package.json`)
+- Check: `python3 scripts/check.py` (runs the same steps as CI: install, lint, typecheck, unit tests, Playwright, axe, plus the proposal-file and Markdown link checks)
+- Lint: `pnpm lint` (`make lint`); types: `pnpm typecheck` (`make typecheck`)
+- Test: `pnpm test --run` (`make test`); end to end: `pnpm test:e2e`; accessibility: `pnpm test:a11y`
+- Build: `pnpm build` (static export to `out/`, no credentials needed)
 
 ## Do not touch without approval
 

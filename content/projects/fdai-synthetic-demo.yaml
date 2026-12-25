@@ -1,0 +1,27 @@
+name: fdai-synthetic-demo
+status: in-progress
+synthetic: true
+summary: Synthetic example project used to prove the catalogue and case study pipeline. It is not a real lab project.
+caseStudy: fdai-synthetic-demo
+capabilities:
+  - Manifest validation
+  - Evidence-backed status
+repositoryUrl: https://example.com/synthetic/fdai-synthetic-demo
+demoUrl: null
+architecture:
+  contextDiagram: docs/architecture/solution-overview.md
+evidence:
+  testStatus: passed
+  revision: synthetic-0001
+  checkedOn: "2026-12-20"
+  commands:
+    - pnpm install --frozen-lockfile
+    - pnpm test --run
+    - pnpm test:e2e
+  evidenceUrls:
+    - https://example.com/synthetic/evidence/test-run-1
+    - https://example.com/synthetic/evidence/a11y-report-1
+  limitations:
+    - Synthetic data only; no real project backs this entry.
+    - Evidence URLs are reserved example addresses and do not resolve to real reports.
+    - Results are not measured outcomes.
