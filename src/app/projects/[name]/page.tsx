@@ -26,9 +26,10 @@ export default async function CaseStudy({ params }: { params: Promise<{ name: st
   const { default: Body } = await import(`../../../../content/case-studies/${name}.mdx`);
   return (
     <article>
+      <p className="eyebrow">Case study</p>
       <h1>{m.name}</h1>
       <p className="note" role="note"><strong>Synthetic example.</strong> This is not a real project and its evidence links are placeholders.</p>
-      <section aria-labelledby="state">
+      <section className="panel" aria-labelledby="state">
         <h2 id="state">State and evidence</h2>
         <dl>
           <dt>Evidence state</dt>

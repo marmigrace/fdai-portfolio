@@ -12,7 +12,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         <a className="skip" href="#main">Skip to main content</a>
         <header>
-          <strong>FDAI Portfolio</strong>
+          <strong className="wordmark">marmigrace</strong>
           <nav aria-label="Primary">
             <a href="/">Catalogue</a>
           </nav>
