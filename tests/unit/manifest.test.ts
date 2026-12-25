@@ -65,6 +65,16 @@ describe("parseManifest", () => {
       expect(() => parseManifest(m, "x.yaml")).toThrow(/private/);
     }
   });
+  it.each(["@user@example.com", "a@@b.com", "x @a@b.com", "a@b@c.org"])("rejects email-like %j with extra @", (text) => {
+    const m = good();
+    m.summary = text;
+    expect(() => parseManifest(m, "x.yaml")).toThrow(/private/);
+  });
+  it("allows @-handles that are not emails", () => {
+    const m = good();
+    m.summary = "ping @team about v1.2 and a@b";
+    expect(parseManifest(m, "x.yaml").summary).toContain("@team");
+  });
   it("allows unicode and emoji in text", () => {
     const m = good();
     m.summary = "Café ✓ 日本語 ' OR 1=1 --";

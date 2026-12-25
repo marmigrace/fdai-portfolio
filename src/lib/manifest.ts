@@ -42,11 +42,19 @@ const PRIVATE_VALUE = [
   /\bBearer\s+[A-Za-z0-9._-]{16,}/,
 ];
 
-/** Linear scan, no backtracking: a whitespace-free token with text before "@" and ".xx" after it. */
+/**
+ * Linear scan, no backtracking. A whitespace-free token is email-like when, after splitting on "@",
+ * some part has a non-empty part before it and looks like "x.tld". This catches "@a@b.com" and "a@@b.com".
+ */
 function looksLikeEmail(text: string): boolean {
   return text.split(/\s+/).some((token) => {
-    const at = token.indexOf("@");
-    return at > 0 && /\.[a-z]{2,}/i.test(token.slice(at + 1));
+    const parts = token.split("@");
+    let seenText = false;
+    for (let i = 0; i < parts.length - 1; i++) {
+      if (parts[i] !== "") seenText = true;
+      if (seenText && /[^\s@]\.[a-z]{2,}/i.test(parts[i + 1] as string)) return true;
+    }
+    return false;
   });
 }
 
