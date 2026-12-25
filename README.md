@@ -16,8 +16,6 @@
 
 **Status:** Active. The first slice works locally: it validates project manifests and builds a static catalogue with one case study. Both entries are synthetic examples. The site isn't published, and none of the nine lab projects is in it yet.
 
-The target organisation is `forward-deployed-ai-lab` and the current owner is `marmigrace`.
-
 *Where it's heading:* a living showcase where a case study appears only when the evidence behind it exists. No evidence, no case study, however nicely I ask.
 
 ## Contents
@@ -29,7 +27,6 @@ The target organisation is `forward-deployed-ai-lab` and the current owner is `m
 - [Roadmap](#roadmap)
 - [Getting started](#getting-started)
 - [Repository map](#repository-map)
-- [Under the hood](#under-the-hood)
 - [Checks](#checks)
 - [Contributing](#contributing)
 - [Security](#security)
@@ -109,24 +106,12 @@ The site must be served from the root of a host. A project page on GitHub Pages 
 | [`src/`](src/) and [`tests/`](tests/) | The site and its tests |
 | [`content/`](content/) | The manifests, the case study and the cached metadata |
 | [Solution overview](docs/architecture/solution-overview.md) | Goal, components, data flow and boundaries |
-| [Architecture decisions](docs/adr/) | Language, persistence, deployment, observability, contracts |
+| [Architecture decisions](docs/adr/) | Proposed decisions on language, persistence, deployment, observability and contracts |
 | Contracts | [`project-manifest.schema.json`](contracts/project-manifest.schema.json) |
 | [Threat model](docs/threat-model/README.md) | Trust boundaries and risks |
 | [Case study requirements](docs/case-study/README.md) | What a published case study must show |
 | [Site publication](docs/runbooks/site-publication.md) | What to check before the site is published |
 | [Contributing](CONTRIBUTING.md) and [Security](SECURITY.md) | How to propose changes and report issues |
-
-## Under the hood
-
-Five design decisions are written down as proposed ADRs. Some describe parts that aren't built yet:
-
-| Decision | What was chosen |
-|---|---|
-| [Front-end stack](docs/adr/0001-language-framework.md) | TypeScript 5 strict mode, Node.js 22, pnpm and Next.js App Router |
-| [Content source of truth](docs/adr/0002-persistence.md) | Version-controlled YAML project manifests and MDX are canonical |
-| [Deployment](docs/adr/0003-deployment.md) | Static export to GitHub Pages or Azure Static Web Apps where supported |
-| [Build and site observability](docs/adr/0004-observability.md) | CI records build/test/a11y/link results and artifact version |
-| [Manifest and page contracts](docs/adr/0005-contracts.md) | JSON Schema validates YAML manifests |
 
 ## Checks
 
