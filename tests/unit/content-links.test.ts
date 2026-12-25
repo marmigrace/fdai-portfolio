@@ -54,18 +54,42 @@ describe("checkMdxLinks", () => {
     ["form action", '<form action="javascript:x">y</form>', /element|unsafe/],
     ["object data", '<object data="javascript:x">y</object>', /element|unsafe/],
     ["iframe src", '<iframe src="https://example.org"></iframe>', /element/],
-    ["on* handler", "<a href=\"https://example.com/\" onClick={() => 1}>x</a>", /handler|non-literal/],
-    ["on* literal", '<a href="https://example.com/" onclick="x()">x</a>', /handler/],
+    ["on* handler", "<a href=\"https://example.com/\" onClick={() => 1}>x</a>", /non-literal/],
+    ["on* literal", '<a href="https://example.com/" onclick="x()">x</a>', /attribute/],
     ["spread on anchor", "<a {...p}>x</a>", /spread/],
     ["spread on img", "<img {...p} />", /spread/],
     ["uppercase href", '<a HREF="javascript:x">x</a>', /unsafe/],
-    ["uppercase onclick", '<a href="https://example.com/" ONCLICK="x()">x</a>', /handler/],
-    ["srcDoc", '<a href="https://example.com/" srcDoc="x">x</a>', /handler|srcdoc/i],
+    ["uppercase onclick", '<a href="https://example.com/" ONCLICK="x()">x</a>', /attribute/],
+    ["srcDoc", '<a href="https://example.com/" srcDoc="x">x</a>', /attribute/],
     ["srcSet", '<img src="https://example.com/a.png" srcSet="javascript:x 1x" alt="" />', /unsafe/],
-    ["xlink:href", '<a xlink:href="javascript:x">x</a>', /unsafe/],
+    ["xlink:href", '<a xlink:href="javascript:x">x</a>', /attribute/],
     ["external src on non-img", '<video src="https://example.com/v.mp4"></video>', /element/],
   ])("fails closed: %s", (_n, mdx, re) => {
     expect(checkMdxLinks(mdx, routes).join("; ")).toMatch(re);
+  });
+  it.each([
+    ["comment-wrapped call", "{/* a */ alert(1) /* b */}", /expression/],
+    ["text comment-wrapped call", "x {/* a */ alert(1) /* b */} y", /expression/],
+    ["dangerouslySetInnerHTML", "<a href=\"/\" dangerouslySetInnerHTML={{__html: 'x'}}>x</a>", /non-literal/],
+    ["className expression", '<a href="/" className={x}>x</a>', /attribute|non-literal/],
+    ["className literal not in allowlist", '<a href="/" className="x">x</a>', /attribute/],
+    ["img onload name", '<img src="https://example.com/i.png" alt="" style="x" />', /attribute/],
+    ["title expression", '<a href="/" title={x}>x</a>', /non-literal/],
+    ["alt expression", '<img src="https://example.com/i.png" alt={x} />', /non-literal/],
+    ["img attribute on a", '<a href="/" src="https://example.com/i.png">x</a>', /attribute/],
+  ])("fails closed on attributes: %s", (_n, mdx, re) => {
+    expect(checkMdxLinks(mdx, routes).join("; ")).toMatch(re);
+  });
+  it("handles long comment-like input quickly", () => {
+    for (const text of ["{" + "/* x */".repeat(50_000) + "}", "{" + "/* x */".repeat(50_000) + "/*", "{/*" + "*/ /*".repeat(50_000)]) {
+      const t = Date.now();
+      checkMdxLinks(text, routes);
+      expect(Date.now() - t).toBeLessThan(3000);
+    }
+  });
+  it("allows allowlisted attributes, boolean attributes and a comment-only expression", () => {
+    const mdx = '<a href="/" title="t">x</a> {/* comment */} <img src="https://example.com/i.png" alt="a" title="t" width="10" height="10" />';
+    expect(checkMdxLinks(mdx, routes)).toEqual([]);
   });
   it("allows empty and comment-only expressions", () => {
     expect(checkMdxLinks("a {/* note */} b\n\n{}", routes)).toEqual([]);
