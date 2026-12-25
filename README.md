@@ -61,7 +61,7 @@ The first slice validates one synthetic manifest and generates the project catal
 
 ## Planned stack
 
-TypeScript 5, Node.js 22, pnpm, Next.js App Router (static export), MDX, Vitest, Playwright and axe. Tailwind and Mermaid from the original plan are not used yet.
+TypeScript 5, Node.js 22, pnpm, Next.js App Router (static export), MDX, Vitest, Playwright and axe. Tailwind and Mermaid from the original plan are not used: the site uses plain CSS and static diagrams. They stay later options (see [ADR 0001](docs/adr/0001-language-framework.md)).
 
 ## Roadmap
 
