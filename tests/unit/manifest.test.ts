@@ -70,6 +70,16 @@ describe("parseManifest", () => {
     m.summary = text;
     expect(() => parseManifest(m, "x.yaml")).toThrow(/private/);
   });
+  it("catches an email split across two values", () => {
+    const m = good();
+    m.capabilities = ["user@", "example.org"];
+    expect(() => parseManifest(m, "x.yaml")).toThrow(/private/);
+  });
+  it("catches a fullwidth @ and dot after NFKC", () => {
+    const m = good();
+    m.summary = "user\uFF20example\uFF0Eorg";
+    expect(() => parseManifest(m, "x.yaml")).toThrow(/private/);
+  });
   it("allows @-handles that are not emails", () => {
     const m = good();
     m.summary = "ping @team about v1.2 and a@b";

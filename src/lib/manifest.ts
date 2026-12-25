@@ -43,7 +43,7 @@ const PRIVATE_VALUE = [
 ];
 
 /**
- * Linear scan, no backtracking. A whitespace-free token is email-like when, after splitting on "@",
+ * Heuristic, not proof. Linear scan, no backtracking. A whitespace-free token is email-like when, after splitting on "@",
  * some part has a non-empty part before it and looks like "x.tld". This catches "@a@b.com" and "a@@b.com".
  */
 function looksLikeEmail(text: string): boolean {
@@ -71,9 +71,15 @@ function tooLong(node: unknown, path: string, out: string[]): void {
   }
 }
 
+function collectStrings(node: unknown, out: string[]): void {
+  if (typeof node === "string") out.push(node);
+  else if (Array.isArray(node)) node.forEach((v) => collectStrings(v, out));
+  else if (node && typeof node === "object") Object.values(node).forEach((v) => collectStrings(v, out));
+}
+
 function findPrivate(node: unknown, path: string, out: string[]): void {
   if (typeof node === "string") {
-    if (looksLikeEmail(node) || PRIVATE_VALUE.some((re) => re.test(node))) out.push(`${path}: value looks private`);
+    if (looksLikeEmail(node.normalize("NFKC")) || PRIVATE_VALUE.some((re) => re.test(node))) out.push(`${path}: value looks private`);
   } else if (Array.isArray(node)) {
     node.forEach((v, i) => findPrivate(v, `${path}[${i}]`, out));
   } else if (node && typeof node === "object") {
@@ -117,6 +123,17 @@ export function parseManifest(input: unknown, source: string): Manifest {
     }
   }
   findPrivate(m, "manifest", errors.length ? [] : errors);
+  // Heuristic, not proof: an email split across two adjacent values ("user@" then "example.org"). URLs are skipped.
+  const all: string[] = [];
+  collectStrings(m, all);
+  const vals = all.filter((v) => !/^https?:\/\//i.test(v)).map((v) => v.normalize("NFKC"));
+  for (let i = 1; i < vals.length; i++) {
+    const prev = vals[i - 1] as string;
+    if (prev.includes("@") && looksLikeEmail(prev + (vals[i] as string))) {
+      errors.push("manifest: adjacent values look private (email-like)");
+      break;
+    }
+  }
   if (errors.length) throw new Error(`${source}: ${errors.join("; ")}`);
   return input as Manifest;
 }

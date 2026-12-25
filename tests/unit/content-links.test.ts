@@ -19,7 +19,9 @@ describe("checkMdxLinks", () => {
     expect(checkMdxLinks("[a](https://example.com/a) [b](/) [c](#s)", routes)).toEqual([]);
   });
   it("rejects javascript: alone", () => {
-    expect(checkMdxLinks("[x](javascript:alert(1))", routes)).toHaveLength(1);
+    const problems = checkMdxLinks("[x](javascript:alert(1))", routes);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/unsafe/);
   });
   it("rejects data: and vbscript: links", () => {
     expect(checkMdxLinks("[x](data:text/html,hi) <a href=\"vbscript:x\">y</a>", routes)).toHaveLength(2);
@@ -44,6 +46,33 @@ describe("checkMdxLinks", () => {
   });
   it("reports unparseable MDX as a problem instead of passing", () => {
     expect(checkMdxLinks("<a href=", routes).join()).toMatch(/cannot parse/);
+  });
+  it.each([
+    ["expression in text", "{<a href=\"javascript:x\">}", /expression/],
+    ["expression block", "{alert(1)}", /expression/],
+    ["esm", "export const X = () => 1\n", /esm|import|export/i],
+    ["form action", '<form action="javascript:x">y</form>', /element|unsafe/],
+    ["object data", '<object data="javascript:x">y</object>', /element|unsafe/],
+    ["iframe src", '<iframe src="https://example.org"></iframe>', /element/],
+    ["on* handler", "<a href=\"https://example.com/\" onClick={() => 1}>x</a>", /handler|non-literal/],
+    ["on* literal", '<a href="https://example.com/" onclick="x()">x</a>', /handler/],
+    ["spread on anchor", "<a {...p}>x</a>", /spread/],
+    ["spread on img", "<img {...p} />", /spread/],
+    ["uppercase href", '<a HREF="javascript:x">x</a>', /unsafe/],
+    ["uppercase onclick", '<a href="https://example.com/" ONCLICK="x()">x</a>', /handler/],
+    ["srcDoc", '<a href="https://example.com/" srcDoc="x">x</a>', /handler|srcdoc/i],
+    ["srcSet", '<img src="https://example.com/a.png" srcSet="javascript:x 1x" alt="" />', /unsafe/],
+    ["xlink:href", '<a xlink:href="javascript:x">x</a>', /unsafe/],
+    ["external src on non-img", '<video src="https://example.com/v.mp4"></video>', /element/],
+  ])("fails closed: %s", (_n, mdx, re) => {
+    expect(checkMdxLinks(mdx, routes).join("; ")).toMatch(re);
+  });
+  it("allows empty and comment-only expressions", () => {
+    expect(checkMdxLinks("a {/* note */} b\n\n{}", routes)).toEqual([]);
+  });
+  it("passes ordinary MDX: heading, link, image, a and img elements", () => {
+    const mdx = '# Title\n\n[ok](https://example.com/a) ![alt](https://example.com/i.png)\n\n<a href="/">home</a> <img src="https://example.com/i.png" alt="x" />';
+    expect(checkMdxLinks(mdx, routes)).toEqual([]);
   });
   it("rejects http-local and credentialed external links", () => {
     expect(checkMdxLinks("[x](https://localhost/a) [y](https://u:p@example.com/)", routes)).toHaveLength(2);

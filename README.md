@@ -89,6 +89,8 @@ Manifests live in `content/projects/`, case studies in `content/case-studies/`. 
 
 Limits: manifest strings are capped at 2000 characters, and `caseStudy` must match `^fdai-[a-z0-9-]+$` and name an existing MDX file. Links in MDX must be public https, a `#fragment` or a known internal path; other schemes are rejected and render as plain text.
 
+MDX content is repo-authored and trusted only through an allowlist plus PR review: only plain Markdown and `<a>`/`<img>` elements are allowed, JavaScript expressions, imports/exports, event handlers and spread attributes fail the unit tests, and the case studies currently use plain Markdown only. The private-data checks on manifests are heuristics, not proof.
+
 Hosting assumption: the site is served from the root of a host. Links are root-absolute and no `basePath` is set, so a subpath host (for example a project page on GitHub Pages) needs a decision first.
 
 ## Repository map
