@@ -34,9 +34,13 @@
 
 ## Why this exists
 
+Every certification badge on my profile links to its proof. It seemed only fair to hold my projects to the same rule.
+
 Portfolio sites rot. Status badges go stale, metrics get rounded up and the site says "production-ready" about something that was a weekend spike.
 
 This site is generated from validated YAML manifests and MDX, so nothing is typed twice. A project shows as complete only when its evidence is present, passing and recent, whatever status its manifest claims.
+
+**What it shows:** evidence-based publishing, accessibility testing and automated checks.
 
 ## How it works
 
